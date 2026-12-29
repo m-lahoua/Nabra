@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+Darija-LoRA-v1/
+*.safetensors
+*.pt
+*.bin
+*.zip
+*.wav
+*.mp3
+app_backup.py
