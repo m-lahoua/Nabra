@@ -1,1 +1,2 @@
-asr/Darija-LoRA-v1/whisper-small-darija/*.safetensors filter=lfs diff=lfs merge=lfs -text
+# Store trained model weights using Git LFS
+*.safetensors filter=lfs diff=lfs merge=lfs -text
