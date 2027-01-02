@@ -1,0 +1,12 @@
+topic,Samples,Accuracy (%)
+automotive,16,87.5
+cleaning,34,61.76
+clothing,65,86.15
+cosmetics,65,52.31
+entertainment,85,80.0
+hospitality,27,66.67
+household appliances,18,61.11
+it,171,77.78
+jewelry,5,60.0
+other,3,100.0
+restaurants,11,81.82

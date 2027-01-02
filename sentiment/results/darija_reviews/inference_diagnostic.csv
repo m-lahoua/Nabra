@@ -1,0 +1,22 @@
+﻿text,expected,category,original_prediction,confidence,original_correct,normalized_text,normalized_prediction,normalized_correct,rule_prediction,semantic_prediction,semantic_correct
+عجبني المطعم,positive,Affirmative,positive,63.60173432977214,True,عجبني المطعم,positive,True,,positive,True
+معجبنيش المطعم,negative,Negated sentiment,positive,53.291004195885264,False,ما عجبنيش المطعم,positive,False,negative,negative,True
+ماعجبنيش المطعم,negative,Negated sentiment,positive,62.919282006008146,False,ما عجبنيش المطعم,positive,False,negative,negative,True
+ما عجبنيش المطعم,negative,Negated sentiment,positive,55.71170567201844,False,ما عجبنيش المطعم,positive,False,negative,negative,True
+ما عجبني ش المطعم,negative,Negated sentiment,positive,71.8624096950053,False,ما عجبنيش المطعم,positive,False,negative,negative,True
+ما عجبني والو فهاد المطعم,negative,Negated sentiment,positive,52.57114198898514,False,ما عجبني والو فهاد المطعم,positive,False,negative,negative,True
+الخدمة مزيانة,positive,Affirmative,negative,38.35155354637639,False,الخدمة مزيانه,positive,True,,positive,True
+الخدمة مزيانه,positive,Affirmative,positive,42.595667945887826,True,الخدمة مزيانه,positive,True,,positive,True
+الخدمة ماشي مزيانة,negative,Negated sentiment,negative,41.395547165517364,True,الخدمة ماشي مزيانه,negative,True,negative,negative,True
+الخدمة ماشي مزيانه,negative,Negated sentiment,negative,45.705328569174455,True,الخدمة ماشي مزيانه,negative,True,negative,negative,True
+الخدمة مشي مزيانة,negative,Negated sentiment,negative,41.09874356768882,True,الخدمة ماشي مزيانه,negative,True,negative,negative,True
+الخدمه ماشي مزيانه,negative,Negated sentiment,negative,41.48086122840434,True,الخدمه ماشي مزيانه,negative,True,negative,negative,True
+هاد المنتوج زوين,positive,Affirmative,positive,62.513438856306756,True,هاد المنتوج زوين,positive,True,,positive,True
+هاد المنتوج ماشي زوين,negative,Negated sentiment,negative,45.87493448913734,True,هاد المنتوج ماشي زوين,negative,True,negative,negative,True
+هاد المنتوج مشي زوين,negative,Negated sentiment,positive,48.17295010103363,False,هاد المنتوج ماشي زوين,negative,True,negative,negative,True
+هاد المنتوج خايب,negative,Affirmative,negative,55.5918825667088,True,هاد المنتوج خايب,negative,True,,negative,True
+هاد المنتوج ماشي خايب,positive,Negated sentiment,negative,55.721021255958114,False,هاد المنتوج ماشي خايب,negative,False,positive,positive,True
+هاد المنتوج مشي خايب,positive,Negated sentiment,negative,49.72197035990531,False,هاد المنتوج ماشي خايب,negative,False,positive,positive,True
+الاجتماع ماشي اليوم,neutral,Neutral negation,negative,45.56701559892177,False,الاجتماع ماشي اليوم,negative,False,,negative,False
+ما مشيتش للمدرسة,neutral,Neutral negation,positive,48.31845106088063,False,ما مشيتش للمدرسة,positive,False,,positive,False
+ما عنديش الوقت,neutral,Neutral negation,negative,45.82813217932421,False,ما عنديش الوقت,negative,False,,negative,False
