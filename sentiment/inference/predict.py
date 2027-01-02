@@ -4,46 +4,48 @@ import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 from .preprocessing import preprocess_text
+from .negation import detect_negated_sentiment
 
 
 class SentimentClassifier:
 
     def __init__(self):
 
-        # Locate the saved model independently of the working directory
+        # Locate the fine-tuned MDMD DarijaBERT model
         self.model_path = (
             Path(__file__).resolve().parents[1]
             / "models" / "mdmd" / "darijabert_final"
         )
 
-        # Use GPU when available, otherwise use CPU
+        # Use GPU when available
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
 
-        # Load the fine-tuned model and its tokenizer
+        # Load the tokenizer and trained model
         self.tokenizer = AutoTokenizer.from_pretrained(self.model_path)
+
         self.model = AutoModelForSequenceClassification.from_pretrained(
             self.model_path
         ).to(self.device)
 
-        # Disable training-specific behavior such as dropout
+        # Disable dropout during inference
         self.model.eval()
 
-        # Retrieve sentiment labels from the saved configuration
+        # Retrieve sentiment labels
         self.id2label = self.model.config.id2label
 
     @torch.inference_mode()
     def predict(self, text: str) -> dict:
 
-        # Apply the same preprocessing used during training
+        # Apply the original MDMD preprocessing
         text = preprocess_text(text)
 
         # Reject empty transcriptions
         if not text:
             raise ValueError("Input text cannot be empty.")
 
-        # Tokenize the input text
+        # Tokenize the input sentence
         inputs = self.tokenizer(
             text,
             truncation=True,
@@ -51,19 +53,29 @@ class SentimentClassifier:
             return_tensors="pt"
         ).to(self.device)
 
-        # Perform inference
+        # Generate model predictions
         logits = self.model(**inputs).logits
-
-        # Convert logits into class probabilities
         probabilities = torch.softmax(logits, dim=-1)[0]
 
-        # Identify the most probable sentiment
+        # Retrieve the original model prediction
         predicted_id = probabilities.argmax().item()
+        model_sentiment = self.id2label[predicted_id]
 
-        # Return the prediction and class probabilities
+        # Detect explicit negated sentiment expressions
+        rule_sentiment = detect_negated_sentiment(text)
+
+        # Apply the negation rule when available
+        final_sentiment = rule_sentiment or model_sentiment
+
+        # Return the final decision and original model probabilities
         return {
-            "sentiment": self.id2label[predicted_id],
-            "confidence": probabilities[predicted_id].item(),
+            "sentiment": final_sentiment,
+            "confidence": (
+                probabilities[predicted_id].item()
+                if rule_sentiment is None else None
+            ),
+            "source": "rule" if rule_sentiment else "model",
+            "model_sentiment": model_sentiment,
             "probabilities": {
                 self.id2label[i]: probability.item()
                 for i, probability in enumerate(probabilities)
