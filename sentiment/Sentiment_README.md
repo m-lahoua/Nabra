@@ -902,3 +902,416 @@ The inference module automatically handles text normalization, tokenization, dev
 ### Limitations
 
 The model may struggle with negation, sarcasm and implicit sentiment. Longer transcriptions are truncated, and ASR errors may affect classification performance. End-to-end performance must be evaluated after pipeline integration.
+
+## MDMD — Negation Analysis
+
+### Objective
+
+Investigate DarijaBERT's difficulty interpreting negated expressions and
+identify potential limitations in the MDMD training dataset.
+
+### Dataset Analysis
+
+Regular expressions were used to detect common Moroccan Darija negation
+patterns in the training dataset.
+
+- 1,205 training samples (11.52%) contained potential negation patterns.
+- Several common negated expressions were absent from the training data.
+- No unknown tokens were detected among the investigated expressions.
+
+| Expression | Training Occurrences |
+|---|---:|
+| عجبني | 22 |
+| معجبنيش | 0 |
+| ماعجبنيش | 0 |
+| ما عجبنيش | 0 |
+| مزيان | 54 |
+| ماشي مزيان | 0 |
+| زوين | 87 |
+| ماشي زوين | 0 |
+
+### Model Evaluation
+
+A diagnostic set of 21 manually constructed sentences was used to
+evaluate sensitivity to negation and spelling variations.
+
+| Category | Correct | Accuracy |
+|---|---:|---:|
+| Affirmative sentiment | 5/5 | 100% |
+| Negated sentiment | 0/13 | 0% |
+| Neutral negation | 3/3 | 100% |
+
+Additional evaluation was conducted on 143 validation comments
+containing potential negation patterns.
+
+| Metric | Full Validation | Negation Candidates |
+|---|---:|---:|
+| Accuracy | 72.48% | 65.03% |
+| Macro F1 | 72.42% | 58.13% |
+
+### Interpretation
+
+DarijaBERT frequently relied on sentiment-bearing words while failing
+to interpret their negation correctly. Spelling variations alone did
+not resolve these errors.
+
+The limited coverage of explicit sentiment negation in MDMD suggests
+a potential training data limitation. The regex-based analysis also
+included false positives, so its results remain indicative.
+
+These findings motivated a third experiment using Darija Reviews,
+a dataset more closely aligned with product and service opinions,
+combined with ensemble classification and inference preprocessing.
+
+## Experiment 3 — Darija Reviews
+
+### Exploratory Data Analysis
+
+Following the limitations identified in MDMD's negation analysis,
+Darija Reviews was investigated as an alternative dataset focused
+on Moroccan product and service opinions.
+
+The dataset contains 851 reviews across 11 topics, annotated with
+sentiment, topic and writing style.
+
+### Data Quality
+
+- No missing or empty reviews.
+- Four inconsistent labels caused by trailing whitespace.
+- Five duplicate reviews with no conflicting sentiment labels.
+- 573 Arabic-script, 60 mixed-script and 218 Arabizi reviews.
+
+Arabic and mixed-script reviews were retained to preserve natural
+code-switching and brand names. After removing exact duplicates,
+628 reviews remained.
+
+| Sentiment | Count | Percentage |
+|---|---:|---:|
+| Positive | 342 | 54.46% |
+| Negative | 207 | 32.96% |
+| Neutral | 79 | 12.58% |
+
+### Textual Characteristics
+
+- Arabic-labeled reviews averaged 10.48 words before deduplication.
+- 11.94% of retained reviews contained elongated letters.
+- 16.08% contained common emojis.
+- No URLs, hashtags or user mentions were detected.
+
+### Negation Analysis
+
+| Dataset | Negation Candidates | Coverage |
+|---|---:|---:|
+| MDMD Training | 1,205 | 11.52% |
+| Darija Reviews | 147 | 23.41% |
+
+Negative sentiment represented 61.22% of reviews containing
+potential negation patterns. However, explicit negated adjective
+constructions remained underrepresented.
+
+### Interpretation
+
+Darija Reviews provides greater relative negation coverage and
+longer textual context than MDMD. However, its limited size,
+class imbalance and topic-dependent sentiment distributions
+introduce generalization risks.
+
+These findings motivate stratified evaluation, ensemble
+classification and inference preprocessing experiments.
+
+## Darija Reviews — Data Preprocessing
+
+### Data Cleaning
+
+Sentiment labels were standardized by removing trailing whitespace
+and normalizing capitalization. Arabic and mixed-script reviews
+were retained to preserve natural code-switching.
+
+| Stage | Samples |
+|---|---:|
+| Original dataset | 851 |
+| Arabic and mixed-script reviews | 633 |
+| After exact deduplication | 628 |
+| After normalization and deduplication | 626 |
+
+### Text Normalization
+
+The preprocessing pipeline applied:
+
+- Unicode normalization (NFKC).
+- Arabic diacritics and Tatweel removal.
+- Common emoji and standalone laughter removal.
+- Character elongation and repeated punctuation reduction.
+- Whitespace normalization.
+
+Numbers, Latin vocabulary and negation expressions were preserved.
+Normalization modified 225 reviews (35.83%) and introduced two
+additional duplicates. No empty texts or conflicting labels remained.
+
+### Label Encoding
+
+| Sentiment | Label ID | Count | Percentage |
+|---|---:|---:|---:|
+| Negative | 0 | 207 | 33.07% |
+| Neutral | 1 | 79 | 12.62% |
+| Positive | 2 | 340 | 54.31% |
+
+### Dataset Splitting
+
+Given the limited dataset size, an 80/20 stratified split was
+combined with five-fold stratified cross-validation (seed 42).
+
+| Subset | Samples |
+|---|---:|
+| Development | 500 |
+| Test | 126 |
+| Training per fold | 400 |
+| Validation per fold | 100 |
+
+Fold assignments and unique review identifiers were preserved
+to ensure consistent evaluation across models and enable
+out-of-fold ensemble optimization.
+
+No exact text overlap was detected between development and test
+sets. Both datasets were exported to `data/processed/darija_reviews/`.
+
+## Darija Reviews — Baseline Model
+
+### Methodology
+
+Four Logistic Regression configurations were evaluated using
+stratified five-fold cross-validation on 500 development samples.
+
+Word-level TF-IDF (unigrams and bigrams) was combined with
+character-level TF-IDF (3–5 character n-grams) to capture spelling
+variations and morphological patterns in Moroccan Darija.
+
+Class weighting was investigated to address sentiment imbalance.
+
+### Cross-Validation Results
+
+| Configuration | Accuracy | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|
+| Word | 64.20% | 41.59% | 57.62% |
+| Word + Balanced | 70.60% | 61.21% | 70.16% |
+| Word + Character | 67.80% | 46.34% | 62.04% |
+| Word + Character + Balanced | 74.00% | 65.97% | 73.81% |
+
+Results were calculated using pooled out-of-fold predictions.
+
+### Regularization Optimization
+
+Ten regularization values ranging from C=0.01 to C=20 were
+evaluated. The original C=1.0 achieved the highest mean validation
+Macro F1 (65.92%) and was retained.
+
+### Error Analysis
+
+The selected baseline misclassified 130 of 500 development reviews.
+
+| Sentiment | F1 Score |
+|---|---:|
+| Negative | 69.44% |
+| Neutral | 45.45% |
+| Positive | 83.02% |
+
+Neutral sentiment remained the most challenging class. Performance
+also varied considerably across review topics.
+
+The model achieved 23.81% accuracy on the 21-sentence negation
+diagnostic set, correctly identifying only 2 of 13 negated
+sentiment expressions.
+
+### Conclusion
+
+Combining character-level features and class weighting improved
+Macro F1 by 24.38 percentage points over the original baseline.
+However, overfitting and negation handling remain limitations.
+
+The selected pipeline was trained on all 500 development samples
+and saved as `models/darija_reviews/baseline_model.joblib`.
+
+Out-of-fold probabilities were exported for subsequent ensemble
+optimization with DarijaBERT. The independent test set remained
+untouched.
+
+### DarijaBERT Model
+
+The pretrained `SI2M-Lab/DarijaBERT` model was fine-tuned using stratified 5-fold cross-validation on 500 development reviews.
+
+#### Training Configuration
+
+- Maximum sequence length: 96 tokens (100% coverage).
+- Frozen embeddings and first 8 Transformer layers.
+- Trainable parameters: 28,944,387 (19.63%).
+- Weighted Cross-Entropy loss to address class imbalance.
+- Learning rate: 2e-5, effective batch size: 16, epochs: 5.
+- Mixed-precision training (FP16).
+
+#### Out-of-Fold Results
+
+| Model | Accuracy | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|
+| Logistic Regression | 74.00% | 65.97% | 73.81% |
+| DarijaBERT | 71.80% | 64.12% | 71.65% |
+
+DarijaBERT corrected 43 baseline errors while introducing 54 new errors. The models disagreed on 23.60% of reviews, motivating further investigation of ensemble learning.
+
+#### Negation Diagnostic
+
+| Category | MDMD DarijaBERT | Reviews DarijaBERT |
+|---|---:|---:|
+| Affirmative | 100.00% | 80.00% |
+| Negated sentiment | 0.00% | 46.15% |
+| Neutral negation | 100.00% | 0.00% |
+| Overall | 38.10% | 47.62% |
+
+The 21-sentence diagnostic showed improved handling of negated positive adjectives. Negated verbs and neutral negation remained challenging.
+
+The final model was trained on all 500 development reviews and saved alongside its tokenizer. Out-of-fold probabilities were preserved for ensemble optimization.
+
+### Ensemble Model
+
+DarijaBERT and Logistic Regression were combined using weighted soft voting. Ensemble weights were optimized using out-of-fold predictions across 21 configurations, with Macro F1 as the selection metric.
+
+#### Out-of-Fold Results
+
+| Model | Accuracy | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|
+| Logistic Regression | 74.00% | 65.97% | 73.81% |
+| DarijaBERT | 71.80% | 64.12% | 71.65% |
+| Ensemble (60/40) | 74.40% | 66.66% | 74.13% |
+| Ensemble (50/50) | **75.40%** | **67.48%** | **75.10%** |
+
+The selected configuration assigns equal weights to both models, improving Macro F1 by 1.51 percentage points over Logistic Regression and 3.36 percentage points over DarijaBERT.
+
+The ensemble configuration was saved as `ensemble_config.json` for inference and final evaluation.
+
+### Inference Optimization
+
+An experimental inference layer was developed to address spelling variations and sentiment negation in Moroccan Darija.
+
+- Targeted spelling normalization for common Darija variations.
+- Rule-based detection of explicitly negated sentiment expressions.
+- Context and sentence-length restrictions to limit unintended corrections.
+
+#### Negation Diagnostic Results
+
+| Approach | Correct Predictions | Accuracy |
+|---|---:|---:|
+| Original Ensemble | 9/21 | 42.86% |
+| Spelling Normalization | 11/21 | 52.38% |
+| Normalization + Semantic Rules | 18/21 | 85.71% |
+
+The inference layer correctly handled all 13 negated sentiment examples. Neutral negation remained challenging.
+
+Semantic rules triggered on none of the 500 development reviews, leaving their generalization unverified. The configuration was saved as `inference_config.json` with both enhancements disabled by default pending independent evaluation.
+
+### Final Evaluation
+
+All four approaches were evaluated on an independent test set of 126 reviews using the configurations established during development.
+
+| Model | Accuracy | Macro F1 | Weighted F1 |
+|---|---:|---:|---:|
+| Logistic Regression | **79.37%** | **69.38%** | **78.88%** |
+| DarijaBERT | 69.84% | 61.14% | 70.35% |
+| Ensemble (50/50) | 73.81% | 63.23% | 73.41% |
+| Ensemble + Inference | 74.60% | 63.92% | 74.24% |
+
+Logistic Regression achieved the highest test performance despite the ensemble's superior cross-validation results.
+
+The inference layer corrected one negation-related error, improving ensemble accuracy by 0.79 percentage points. Its limited coverage prevented broader conclusions about its effectiveness.
+
+Neutral sentiment remained the most challenging class. All four approaches shared 23 misclassified reviews, including potentially ambiguous or incorrectly annotated samples.
+
+Final metrics, predictions, classification reports and shared errors were exported to `results/darija_reviews/`.
+
+## Final Model Selection
+
+Following three experimental approaches, MDMD DarijaBERT combined with a rule-based negation inference layer was selected for integration into Nabra.
+
+The selection was motivated by its performance on conversational Darija, neutral sentiment recognition, targeted negation handling and deployment simplicity.
+
+### Functional Comparison
+
+An additional diagnostic evaluation was conducted using 30 manually selected Darija sentences covering affirmative sentiment, neutral statements and negated expressions.
+
+| Model | Correct Predictions | Diagnostic Accuracy |
+|---|---:|---:|
+| MDMD DarijaBERT | 17/30 | 56.67% |
+| MDMD DarijaBERT + Inference | 25/30 | 83.33% |
+| Darija Reviews Logistic Regression | 11/30 | 36.67% |
+| Darija Reviews Ensemble | 8/30 | 26.67% |
+| Darija Reviews Ensemble + Inference | 17/30 | 56.67% |
+
+The selected inference layer combines spelling normalization with targeted semantic negation rules while preserving the original model prediction when no rule applies.
+
+All 11 final functional tests passed.
+
+These diagnostic results are supplementary to the independent dataset evaluations. Remaining limitations include sarcasm, implicit dissatisfaction, mixed sentiment and contextual ambiguity.
+
+## Integration
+
+The sentiment module accepts Arabic-script Moroccan Darija text generated by the ASR component and returns a sentiment classification.
+
+### Installation
+
+From the project root, install the inference dependencies:
+
+```bash
+pip install -r sentiment/requirements-inference.txt
+```
+
+Ensure Git LFS model weights are available:
+
+```bash
+git lfs pull
+```
+
+### Usage
+
+```python
+from sentiment.inference import SentimentClassifier
+
+# Initialize the classifier once
+classifier = SentimentClassifier()
+
+# Predict sentiment from an ASR transcription
+result = classifier.predict("معجبنيش المطعم")
+
+print(result)
+```
+
+### Output Example
+
+```python
+{
+    "sentiment": "negative",
+    "confidence": None,
+    "source": "rule",
+    "model_sentiment": "positive",
+    "probabilities": {
+        "negative": 0.0733,
+        "neutral": 0.2974,
+        "positive": 0.6293
+    }
+}
+```
+
+### Output Fields
+
+| Field | Description |
+|---|---|
+| `sentiment` | Final sentiment classification |
+| `confidence` | Model confidence or `None` for rule-based decisions |
+| `source` | Decision source (`model` or `rule`) |
+| `model_sentiment` | Original DarijaBERT prediction |
+| `probabilities` | Original model probabilities for all three classes |
+
+### Functional Testing
+
+```bash
+python -m sentiment.inference.test_inference
+```
+
+The module automatically uses CUDA when available and falls back to CPU otherwise.

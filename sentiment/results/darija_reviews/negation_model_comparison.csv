@@ -1,0 +1,5 @@
+,MDMD DarijaBERT (%),Reviews LR (%),Reviews DarijaBERT (%)
+Affirmative,100.0,60.0,80.0
+Negated sentiment,0.0,15.384615384615385,46.15384615384615
+Neutral negation,100.0,0.0,0.0
+Overall,38.095238095238095,23.809523809523807,47.61904761904761

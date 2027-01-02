@@ -24,3 +24,7 @@ training_args.bin
 optimizer.pt
 scheduler.pt
 rng_state.pth
+
+# Temporary cross-validation results
+*_partial.csv
+*_partial.npy

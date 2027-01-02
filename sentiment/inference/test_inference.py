@@ -1,34 +1,70 @@
 from .predict import SentimentClassifier
 
 
-# Load the trained sentiment classifier
-classifier = SentimentClassifier()
+def main():
 
-# Display the device used for inference
-print("Device:", classifier.device)
+    # Load the sentiment classifier once
+    classifier = SentimentClassifier()
 
-# Define test sentences in Moroccan Darija
-samples = [
-    "هاد المنتوج زوين بزاف",
-    "الخدمة ماشي مزيانة",
-    "الثمن هو 200 درهم",
-    "عجباتني الخدمة ديالكم",
-    "ما عجبني والو فهاد المطعم",
-    "غدا غادي نمشي للرباط",
-    "معجبنيش المطعم",
-    "الماكلة خايبة بزاف",
-    "الماكلة خايبة"
-]
+    print("Device:", classifier.device)
 
-# Generate predictions for each sentence
-for text in samples:
-    result = classifier.predict(text)
+    # Define test sentences covering different sentiment patterns
+    samples = [
+        # Positive sentiment
+        ("هاد المنتوج زوين بزاف", "positive"),
+        ("عجباتني الخدمة ديالكم", "positive"),
 
-    # Display the input and predicted sentiment
-    print(f"\nText: {text}")
-    print(f"Sentiment: {result['sentiment']}")
-    print(f"Confidence: {result['confidence']:.2%}")
+        # Negative sentiment
+        ("الماكلة خايبة بزاف", "negative"),
+        ("كرهت هاد البلاصة", "negative"),
 
-    # Display probabilities for all sentiment classes
-    for label, probability in result["probabilities"].items():
-        print(f"  {label}: {probability:.2%}")
+        # Neutral sentiment
+        ("الثمن هو 200 درهم", "neutral"),
+        ("غدا غادي نمشي للرباط", "neutral"),
+
+        # Negated sentiment
+        ("معجبنيش المطعم", "negative"),
+        ("الخدمة ماشي مزيانة", "negative"),
+        ("هاد الفيلم ماشي خايب", "positive"),
+
+        # Neutral negation
+        ("الامتحان ماشي غدا", "neutral"),
+        ("ما شريتش الحليب", "neutral"),
+    ]
+
+    correct = 0
+
+    # Evaluate each test sentence
+    for text, expected in samples:
+
+        result = classifier.predict(text)
+
+        # Retrieve the final sentiment and decision source
+        sentiment = result["sentiment"]
+        confidence = result["confidence"]
+
+        # Handle rule-based predictions without confidence scores
+        confidence_display = (
+            f"{confidence:.2%}" if confidence is not None else "N/A"
+        )
+
+        # Check prediction correctness
+        is_correct = sentiment == expected
+        correct += int(is_correct)
+
+        # Display inference results
+        print(f"\nText: {text}")
+        print(f"Expected: {expected}")
+        print(f"Prediction: {sentiment}")
+        print(f"Confidence: {confidence_display}")
+        print(f"Source: {result['source']}")
+        print(f"Status: {'PASS' if is_correct else 'FAIL'}")
+
+    # Display the overall functional test results
+    print(f"\nCorrect predictions: {correct}/{len(samples)}")
+    print(f"Diagnostic accuracy: {correct / len(samples):.2%}")
+
+
+# Run tests only when executed directly
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+text,expected,seen_in_training,prediction,Negative (%),Neutral (%),Positive (%),correct,category
+عجبني المطعم,positive,False,positive,33.33,16.54,50.13,True,Affirmative
+معجبنيش المطعم,negative,False,positive,39.7,20.45,39.85,False,Negated sentiment
+ماعجبنيش المطعم,negative,False,positive,39.8,20.03,40.17,False,Negated sentiment
+ما عجبنيش المطعم,negative,False,positive,38.53,18.88,42.59,False,Negated sentiment
+ما عجبني ش المطعم,negative,False,positive,33.67,16.4,49.93,False,Negated sentiment
+ما عجبني والو فهاد المطعم,negative,False,negative,44.75,15.96,39.29,True,Negated sentiment
+الخدمة مزيانة,positive,False,neutral,30.03,37.96,32.01,False,Affirmative
+الخدمة مزيانه,positive,False,positive,31.93,31.02,37.05,True,Affirmative
+الخدمة ماشي مزيانة,negative,False,neutral,30.37,45.28,24.35,False,Negated sentiment
+الخدمة ماشي مزيانه,negative,False,neutral,34.14,40.57,25.3,False,Negated sentiment
+الخدمة مشي مزيانة,negative,False,neutral,31.84,35.88,32.28,False,Negated sentiment
+الخدمه ماشي مزيانه,negative,False,neutral,33.96,41.93,24.11,False,Negated sentiment
+هاد المنتوج زوين,positive,False,positive,24.66,18.64,56.7,True,Affirmative
+هاد المنتوج ماشي زوين,negative,False,positive,27.83,25.88,46.29,False,Negated sentiment
+هاد المنتوج مشي زوين,negative,False,positive,26.97,20.05,52.98,False,Negated sentiment
+هاد المنتوج خايب,negative,False,positive,35.4,20.68,43.92,False,Affirmative
+هاد المنتوج ماشي خايب,positive,False,negative,37.23,27.47,35.29,False,Negated sentiment
+هاد المنتوج مشي خايب,positive,False,positive,36.38,21.72,41.89,True,Negated sentiment
+الاجتماع ماشي اليوم,neutral,False,negative,40.19,35.54,24.27,False,Neutral negation
+ما مشيتش للمدرسة,neutral,False,negative,37.66,25.16,37.18,False,Neutral negation
+ما عنديش الوقت,neutral,False,negative,48.26,21.56,30.18,False,Neutral negation

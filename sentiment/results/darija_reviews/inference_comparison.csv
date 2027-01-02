@@ -1,0 +1,5 @@
+category,Original (%),Normalized (%),Semantic (%)
+Affirmative,80.0,100.0,100.0
+Negated sentiment,38.46153846153847,46.15384615384615,100.0
+Neutral negation,0.0,0.0,0.0
+Overall,42.857142857142854,52.38095238095239,85.71428571428571

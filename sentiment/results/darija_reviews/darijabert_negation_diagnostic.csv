@@ -1,0 +1,22 @@
+text,expected,category,seen_in_training,prediction,Negative (%),Neutral (%),Positive (%),correct
+عجبني المطعم,positive,Affirmative,False,positive,19.61728,3.3328505,77.049866,True
+معجبنيش المطعم,negative,Negated sentiment,False,positive,29.075283,4.1917605,66.732956,False
+ماعجبنيش المطعم,negative,Negated sentiment,False,positive,12.578152,1.7538399,85.66801,False
+ما عجبنيش المطعم,negative,Negated sentiment,False,positive,27.26149,3.9096918,68.82882,False
+ما عجبني ش المطعم,negative,Negated sentiment,False,positive,5.3136625,0.889521,93.79682,False
+ما عجبني والو فهاد المطعم,negative,Negated sentiment,False,positive,28.394901,5.7540045,65.8511,False
+الخدمة مزيانة,positive,Affirmative,False,negative,46.686737,19.183601,34.129658,False
+الخدمة مزيانه,positive,Affirmative,False,positive,43.67151,8.235739,48.092754,True
+الخدمة ماشي مزيانة,negative,Negated sentiment,False,negative,52.41858,28.013151,19.568274,True
+الخدمة ماشي مزيانه,negative,Negated sentiment,False,negative,57.285767,17.651241,25.062986,True
+الخدمة مشي مزيانة,negative,Negated sentiment,False,negative,50.381573,26.703608,22.914814,True
+الخدمه ماشي مزيانه,negative,Negated sentiment,False,negative,48.98349,20.06356,30.952953,True
+هاد المنتوج زوين,positive,Affirmative,False,positive,29.193338,2.4978855,68.30878,True
+هاد المنتوج ماشي زوين,negative,Negated sentiment,False,negative,63.917774,7.705041,28.377193,True
+هاد المنتوج مشي زوين,negative,Negated sentiment,False,negative,51.819534,4.77779,43.40268,True
+هاد المنتوج خايب,negative,Affirmative,False,negative,75.76719,3.8166919,20.416124,True
+هاد المنتوج ماشي خايب,positive,Negated sentiment,False,negative,74.19611,8.647737,17.156143,False
+هاد المنتوج مشي خايب,positive,Negated sentiment,False,negative,63.06908,5.6636834,31.26723,False
+الاجتماع ماشي اليوم,neutral,Neutral negation,False,negative,50.938164,18.127125,30.934711,False
+ما مشيتش للمدرسة,neutral,Neutral negation,False,positive,30.521416,10.015258,59.46333,False
+ما عنديش الوقت,neutral,Neutral negation,False,positive,43.38723,6.844774,49.767998,False

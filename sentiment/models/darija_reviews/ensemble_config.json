@@ -1,0 +1,11 @@
+{
+    "method": "weighted_soft_voting",
+    "darijabert_weight": 0.5,
+    "logistic_regression_weight": 0.5,
+    "class_order": [
+        "negative",
+        "neutral",
+        "positive"
+    ],
+    "selection_metric": "macro_f1"
+}
